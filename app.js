@@ -228,6 +228,16 @@ function renderPage(page) {
 
   const pages = {
     dashboard: `
+<section class="glass content-card ace-season-card">
+        <p class="eyebrow">THE NEXT ERA</p>
+        <h2>SEASON <span>COUNTDOWN</span></h2>
+        <p class="muted">A new chapter of ASCENDANT EMPIRE is approaching.</p>
+        <div id="seasonCountdown" class="ace-countdown" aria-live="polite">
+          <span>LOADING COUNTDOWN...</span>
+        </div>
+        <p class="ace-season-target">DECEMBER 16, 2026 · 4:00 PM · PHILIPPINE TIME</p>
+      </section>
+
       <section class="glass content-card">
         <p class="eyebrow">COMMAND CENTER</p>
         <h2>THE EMPIRE <span>OVERVIEW</span></h2>
@@ -238,15 +248,7 @@ function renderPage(page) {
           <article class="glass mini-card"><small>MAIN PRIORITY</small><h3>OBJECTIVES</h3><p>Play as one</p></article>
         </div>
       </section>
-      <section class="glass content-card ace-season-card">
-        <p class="eyebrow">THE NEXT ERA</p>
-        <h2>SEASON <span>COUNTDOWN</span></h2>
-        <p class="muted">A new chapter of ASCENDANT EMPIRE is approaching.</p>
-        <div id="seasonCountdown" class="ace-countdown" aria-live="polite">
-          <span>LOADING COUNTDOWN...</span>
-        </div>
-        <p class="ace-season-target">DECEMBER 16, 2026 · 4:00 PM · PHILIPPINE TIME</p>
-      </section>
+
 
       <section class="glass content-card">
         <p class="eyebrow">CURRENT MEMBER</p>
