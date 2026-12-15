@@ -1,66 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <title>ASCENDANT EMPIRE | ACE</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090d">
+<title>ASCENDANT EMPIRE | ACE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#">ACE<span>.</span></a>
-    <div class="top-label">ASCENDANT EMPIRE</div>
-    <button id="logoutBtn" class="small-btn hidden">LOG OUT</button>
-  </header>
-
-  <main>
-    <section id="home" class="hero">
-      <div class="eyebrow">MOBILE LEGENDS • ESPORTS SQUAD</div>
-      <h1>ASCENDANT<br><span>EMPIRE</span></h1>
-      <p class="motto">RISE ABOVE. RULE THE GAME.</p>
-      <p class="intro">One team. One empire. One purpose.</p>
-      <button id="enterBtn" class="gold-btn">ENTER MEMBERS PORTAL</button>
-    </section>
-
-    <section id="login" class="login-panel hidden">
-      <div class="eyebrow">PRIVATE SQUAD ACCESS</div>
-      <h2>MEMBER LOGIN</h2>
-      <p>Enter your registered squad name.</p>
-      <input id="memberName" type="text" placeholder="Enter your member name" autocomplete="off">
-      <button id="loginBtn" class="gold-btn">CONTINUE</button>
-      <p id="loginError" class="error"></p>
-      <button id="backBtn" class="text-btn">← Back to home</button>
-    </section>
-
-    <section id="portal" class="portal hidden">
-      <div class="welcome">
-        <div>
-          <div class="eyebrow">WELCOME TO THE EMPIRE</div>
-          <h2 id="welcomeName">PLAYER</h2>
-          <p id="welcomeRole" class="role-label">ROLE</p>
-        </div>
-        <div class="crest">ACE</div>
-      </div>
-
-      <nav class="tabs" aria-label="Member portal navigation">
-        <button class="tab active" data-tab="dashboard">Dashboard</button>
-        <button class="tab" data-tab="shotcalls">Shotcalls</button>
-        <button class="tab" data-tab="gameplay">Gameplay</button>
-        <button class="tab" data-tab="roles">Role Guide</button>
-        <button class="tab" data-tab="training">Training</button>
-        <button class="tab" data-tab="squad">Squad</button>
-      </nav>
-
-      <div id="tabContent" class="content-card"></div>
-    </section>
-  </main>
-
-  <footer>
-    <p>© 2026 ASCENDANT EMPIRE • ACE</p>
-    <p>RISE ABOVE. RULE THE GAME.</p>
-  </footer>
-
-  <script src="app.js"></script>
+<div class="ambient one"></div><div class="ambient two"></div>
+<header class="topbar glass">
+<a class="brand" href="#">◆ ASCENDANT <b>EMPIRE</b></a>
+<span class="online">● SQUAD ONLINE</span>
+<button id="logoutBtn" class="btn quiet hidden">LOG OUT</button>
+</header>
+<main class="shell">
+<section id="home" class="hero">
+<div class="emblem">ACE</div>
+<p class="eyebrow">MOBILE LEGENDS • COMPETITIVE SQUAD</p>
+<h1>ASCENDANT<br><span>EMPIRE</span></h1>
+<p class="motto">RISE ABOVE. RULE THE GAME.</p>
+<p class="muted">Five roles. One purpose. One empire.</p>
+<button id="enterBtn" class="btn goldbtn">ENTER MEMBERS PORTAL →</button>
+<div class="stats glass">
+<div><strong>05</strong><small>CORE MEMBERS</small></div>
+<div><strong>01</strong><small>UNITED SQUAD</small></div>
+<div><strong>∞</strong><small>ROOM TO RISE</small></div>
+</div>
+</section>
+<section class="section" id="identity">
+<p class="eyebrow">THE FIVE PILLARS</p><h2>ONE TEAM. <span>ONE EMPIRE.</span></h2>
+<div class="roster">
+<article class="glass member"><small>EXP LANE</small><h3>JMTzy</h3><p>Side-lane pressure</p></article>
+<article class="glass member"><small>JUNGLE</small><h3>Crissss</h3><p>Objective control</p></article>
+<article class="glass member"><small>MID LANE</small><h3>Merryqt</h3><p>Tempo & rotations</p></article>
+<article class="glass member"><small>ROAM</small><h3>ZxRuthless</h3><p>Vision & initiation</p></article>
+<article class="glass member"><small>GOLD LANE</small><h3>VhinTzy_Offial</h3><p>Damage carry</p></article>
+</div>
+</section>
+<section id="login" class="login hidden">
+<div class="glass login-card">
+<div class="emblem">ACE</div>
+<p class="eyebrow">RESTRICTED SQUAD AREA</p>
+<h2>MEMBER <span>ACCESS</span></h2>
+<p class="muted">Enter your registered squad name.</p>
+<input id="memberName" placeholder="Enter member name" autocomplete="off">
+<p id="loginError" class="error"></p>
+<button id="loginBtn" class="btn goldbtn wide">AUTHORIZE ACCESS →</button>
+<button id="backBtn" class="btn quiet wide">← BACK TO HOME</button>
+</div>
+</section>
+<section id="portal" class="portal hidden">
+<div class="glass welcome">
+<div><p class="eyebrow">ACE COMMAND CENTER</p><h2>WELCOME, <span id="welcomeName">MEMBER</span></h2><p id="welcomeRole" class="muted"></p></div>
+<span class="online">● VERIFIED SESSION</span>
+</div>
+<nav class="glass tabs">
+<button class="tab active" data-page="dashboard">OVERVIEW</button>
+<button class="tab" data-page="shotcalls">SHOTCALLS</button>
+<button class="tab" data-page="gameplay">GAME PLAN</button>
+<button class="tab" data-page="roles">ROLE GUIDE</button>
+<button class="tab" data-page="training">TRAINING</button>
+<button class="tab" data-page="squad">SQUAD</button>
+<button class="tab" data-page="achievements">SCHOOL ACHIEVEMENTS</button>
+</nav>
+<div id="pageContent"></div>
+</section>
+</main>
+<footer>© <span id="year"></span> ASCENDANT EMPIRE <b>ACE</b> · BUILT TO RISE</footer>
+<script src="app.js"></script>
 </body>
 </html>

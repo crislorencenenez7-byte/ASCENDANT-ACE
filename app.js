@@ -1,3 +1,21 @@
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+
+const home = $("home");
+const identity = $("identity");
+const login = $("login");
+const portal = $("portal");
+const enterBtn = $("enterBtn");
+const loginBtn = $("loginBtn");
+const backBtn = $("backBtn");
+const logoutBtn = $("logoutBtn");
+const memberName = $("memberName");
+const loginError = $("loginError");
+const welcomeName = $("welcomeName");
+const welcomeRole = $("welcomeRole");
+const pageContent = $("pageContent");
+
 const members = {
   "jmtzy": { name: "JMTzy", role: "EXP LANE" },
   "crissss": { name: "Crissss", role: "JUNGLE" },
@@ -6,131 +24,318 @@ const members = {
   "vhintzy_offial": { name: "VhinTzy_Offial", role: "GOLD LANE" }
 };
 
-const pages = {
-  dashboard: `
-    <h3>COMMAND CENTER</h3>
-    <p>Welcome to the ASCENDANT EMPIRE member dashboard.</p>
-    <div class="info-grid">
-      <div class="info-box"><small>SQUAD</small><h4>ASCENDANT EMPIRE</h4></div>
-      <div class="info-box"><small>TEAM STYLE</small><h4>AGGRESSIVE EARLY GAME</h4></div>
-      <div class="info-box"><small>MAIN OBJECTIVE</small><h4>CONTROL THE FIRST 5 MINUTES</h4></div>
-    </div>
-    <p><strong>TEAM CODE:</strong> We don't play as five individuals. We fight as one empire.</p>
-  `,
-  shotcalls: `
-    <h3>SHOTCALL DICTIONARY</h3>
-    <div class="info-grid">
-      ${[
-        ["GROUP UP","Magsama-sama."],["ROTATE","Lumipat ng lane o lokasyon."],
-        ["COLLAPSE","Sabay-sabay atakihin ang target."],["RETREAT","Umatras."],
-        ["DISENGAGE","Itigil ang laban at lumayo."],["INITIATE","Simulan ang team fight."],
-        ["CONTEST","Labanan ang objective."],["SECURE","Siguraduhing makuha ang objective."],
-        ["RESET","Bumalik, mag-heal, at bumili."],["FREE HIT","Umatake mula sa ligtas na posisyon."],
-        ["PICK OFF","Unahin ang hiwalay na kalaban."],["SPLIT PUSH","Mag-pressure sa magkahiwalay na lane."],
-        ["PEEL","Protektahan ang damage dealer."],["CHECK BUSH","Suriin ang damuhan."],
-        ["DON'T FORCE","Huwag piliting makipaglaban."]
-      ].map(([a,b]) => `<div class="info-box"><h4>${a}</h4><p>${b}</p></div>`).join("")}
-    </div>
-  `,
-  gameplay: `
-    <h3>GAMEPLAY ACADEMY</h3>
-    <div class="info-grid">
-      <div class="info-box"><small>0–5 MINUTES</small><h4>EARLY GAME</h4><p>Unahin ang lane control, safe rotations, vision, at coordinated objective setup.</p></div>
-      <div class="info-box"><small>5–12 MINUTES</small><h4>MID GAME</h4><p>Maglaro bilang grupo, kontrolin ang mapa, at pumili ng team fights na may malinaw na advantage.</p></div>
-      <div class="info-box"><small>12+ MINUTES</small><h4>LATE GAME</h4><p>Mag-ingat sa positioning. Maghintay ng tamang pagkakataon at mag-coordinate bago kumuha ng Lord.</p></div>
-    </div>
-    <p><strong>REMINDER:</strong> Objectives and teamwork come before unnecessary fights.</p>
-  `,
-  roles: `
-    <h3>ROLE GUIDE</h3>
-    <ul>
-      <li><strong>EXP — JMTzy:</strong> Lane pressure, frontline support, at tamang timing sa team fight.</li>
-      <li><strong>JUNGLE — Crissss:</strong> Objective control, farming efficiency, at coordinated ganks.</li>
-      <li><strong>MID — Merryqt:</strong> Wave clear, rotations, at team fight support.</li>
-      <li><strong>ROAM — ZxRuthless:</strong> Vision, protection, initiation, at shotcall support.</li>
-      <li><strong>GOLD — VhinTzy_Offial:</strong> Safe farming, positioning, at consistent damage sa team fights.</li>
-    </ul>
-  `,
-  training: `
-    <h3>TEAM TRAINING</h3>
-    <p>Practice these habits during team games:</p>
-    <ul>
-      <li>Magbigay ng malinaw at maikling callouts.</li>
-      <li>Iwasan ang sabay-sabay na magkakaibang shotcall.</li>
-      <li>Pag-usapan ang objective bago ito magsimula.</li>
-      <li>Pagkatapos ng match, tukuyin ang isang bagay na puwedeng pagbutihin.</li>
-      <li>Panatilihin ang respeto kahit may pagkakamali.</li>
-    </ul>
-  `,
-  squad: `
-    <h3>THE EMPIRE ROSTER</h3>
-    <div class="info-grid">
-      ${Object.values(members).map(m => `<div class="info-box"><small>${m.role}</small><h4>${m.name}</h4></div>`).join("")}
-    </div>
-    <p><strong>OUR MOTTO:</strong> RISE ABOVE. RULE THE GAME.</p>
-    <p><strong>OUR CODE:</strong> Respect. Discipline. Loyalty. Teamwork. Consistency.</p>
-  `
-};
+const shotcalls = [
+  ["GROUP UP", "Magtipon kasama ang squad bago magsimula ang team fight."],
+  ["ROTATE", "Lumipat sa ibang lane o objective kasama ang teammates."],
+  ["COLLAPSE", "Sabay-sabay na umatake sa napiling target."],
+  ["RETREAT", "Umatras at huwag ipilit ang laban."],
+  ["DISENGAGE", "Itigil ang laban at lumayo sa kalaban."],
+  ["INITIATE", "Simulan ang team fight kapag may magandang pagkakataon."],
+  ["CONTEST", "Makipag-agawan sa objective kung kaya ng team."],
+  ["SECURE", "Siguraduhing makuha ang objective."],
+  ["RESET", "Bumalik, mag-heal, bumili at maghanda ulit."],
+  ["FREE HIT", "Atakihin ang ligtas na target nang walang pressure."],
+  ["PICK OFF", "Sikaping mahuli ang kalaban na hiwalay sa team."],
+  ["SPLIT PUSH", "Mag-pressure sa ibang lane habang abala ang kalaban."],
+  ["PEEL", "Protektahan ang damage dealer ng team."],
+  ["CHECK BUSH", "Tingnan ang bush nang may tamang suporta."],
+  ["DON'T FORCE", "Huwag ipilit ang laban kapag dehado."]
+];
 
-const home = document.getElementById("home");
-const login = document.getElementById("login");
-const portal = document.getElementById("portal");
-const logoutBtn = document.getElementById("logoutBtn");
-const nameInput = document.getElementById("memberName");
-const loginError = document.getElementById("loginError");
+const roleGuides = [
+  ["EXP LANE", "JMTzy", "Panatilihin ang lane pressure, bantayan ang map at tumulong sa Turtle o team fight."],
+  ["JUNGLE", "Crissss", "Unahin ang farming efficiency, Turtle/Lord timing at objective coordination."],
+  ["MID LANE", "Merryqt", "I-clear ang wave at tumulong sa rotations para magkaroon ng numerical advantage."],
+  ["ROAM", "ZxRuthless", "Magbigay ng vision, protektahan ang teammates at mag-initiate kapag handa ang team."],
+  ["GOLD LANE", "VhinTzy_Offial", "Mag-farm nang ligtas, panatilihin ang positioning at magbigay ng damage sa tamang oras."]
+];
 
-function show(section) {
-  [home, login, portal].forEach(el => el.classList.add("hidden"));
-  section.classList.remove("hidden");
-}
+const trainingTasks = [
+  "Warm-up bago mag-ranked",
+  "I-check ang minimap nang regular",
+  "Pag-usapan ang draft at team composition",
+  "Mag-practice ng role-specific combos",
+  "I-review ang mga pagkakamali pagkatapos ng match",
+  "Mag-coordinate sa Turtle at Lord objectives",
+  "Panatilihin ang maayos na communication"
+];
 
-function openTab(tabName) {
-  document.getElementById("tabContent").innerHTML = pages[tabName] || pages.dashboard;
-  document.querySelectorAll(".tab").forEach(tab => {
-    tab.classList.toggle("active", tab.dataset.tab === tabName);
+let currentMember = null;
+
+function show(element) {
+  [home, identity, login, portal].forEach(section => {
+    section.classList.add("hidden");
   });
+
+  if (element === home) {
+    home.classList.remove("hidden");
+    identity.classList.remove("hidden");
+  } else {
+    element.classList.remove("hidden");
+  }
 }
 
-function enterPortal(member) {
-  document.getElementById("welcomeName").textContent = member.name;
-  document.getElementById("welcomeRole").textContent = member.role;
-  show(portal);
-  logoutBtn.classList.remove("hidden");
-  openTab("dashboard");
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
-document.getElementById("enterBtn").addEventListener("click", () => {
+function openLogin() {
+  loginError.textContent = "";
+  memberName.value = "";
   show(login);
-  nameInput.focus();
-});
+  memberName.focus();
+}
 
-document.getElementById("backBtn").addEventListener("click", () => show(home));
-
-document.getElementById("loginBtn").addEventListener("click", () => {
-  const entered = nameInput.value.trim().toLowerCase();
-  const member = members[entered];
+function authorize() {
+  const key = memberName.value.trim().toLowerCase();
+  const member = members[key];
 
   if (!member) {
-    loginError.textContent = "Access denied. Member name not recognized.";
+    loginError.textContent = "Name not recognized. Use your registered squad name.";
     return;
   }
 
-  loginError.textContent = "";
-  nameInput.value = "";
-  enterPortal(member);
-});
+  currentMember = member;
+  welcomeName.textContent = member.name;
+  welcomeRole.textContent = member.role + " • ASCENDANT EMPIRE";
+  logoutBtn.classList.remove("hidden");
 
-nameInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") document.getElementById("loginBtn").click();
-});
+  show(portal);
+  renderPage("dashboard");
+}
 
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.addEventListener("click", () => openTab(tab.dataset.tab));
-});
-
-logoutBtn.addEventListener("click", () => {
+function logout() {
+  currentMember = null;
   logoutBtn.classList.add("hidden");
   show(home);
+}
+
+function renderPage(page) {
+  document.body.dataset.activePage = page;
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.page === page);
+  });
+
+  const pages = {
+    dashboard: `
+      <section class="glass content-card">
+        <p class="eyebrow">COMMAND CENTER</p>
+        <h2>THE EMPIRE <span>OVERVIEW</span></h2>
+        <p class="muted">One team. One objective. Consistent improvement.</p>
+        <div class="dashboard-grid">
+          <article class="glass mini-card"><small>SQUAD MEMBERS</small><h3>05</h3><p>Five core roles</p></article>
+          <article class="glass mini-card"><small>TEAM IDENTITY</small><h3>ACE</h3><p>Rise above</p></article>
+          <article class="glass mini-card"><small>MAIN PRIORITY</small><h3>OBJECTIVES</h3><p>Play as one</p></article>
+        </div>
+      </section>
+      <section class="glass content-card">
+        <p class="eyebrow">CURRENT MEMBER</p>
+        <h2>${escapeHTML(currentMember.name)}</h2>
+        <p class="muted">${escapeHTML(currentMember.role)}</p>
+        <p>Communicate clearly, respect every role, and make decisions together.</p>
+      </section>
+    `,
+
+    shotcalls: `
+      <section class="glass content-card">
+        <p class="eyebrow">TEAM COMMUNICATION</p>
+        <h2>TACTICAL <span>SHOTCALLS</span></h2>
+        <p class="muted">Pumili ng call para kopyahin at ipadala sa squad chat.</p>
+        <input id="shotSearch" placeholder="Search shotcalls...">
+        <div class="shotcall-grid" id="shotcallGrid">
+          ${shotcalls.map(([name, desc]) => `
+            <button class="glass call-card" data-call="${escapeHTML(name)}">
+              <strong>${escapeHTML(name)}</strong>
+              <small>${escapeHTML(desc)}</small>
+            </button>
+          `).join("")}
+        </div>
+        <p id="copyStatus" class="muted" aria-live="polite"></p>
+      </section>
+    `,
+
+    gameplay: `
+      <section class="glass content-card">
+        <p class="eyebrow">MATCH STRATEGY</p>
+        <h2>EARLY GAME <span>GAME PLAN</span></h2>
+        <div class="plan-list">
+          <article><small>PHASE 01</small><h3>0–1 MINUTE · SETUP</h3><p>Ayusin ang lanes, vision at initial jungle rotations. Iwasan ang unnecessary trades.</p></article>
+          <article><small>PHASE 02</small><h3>1–3 MINUTES · PRESSURE</h3><p>Mag-coordinate ng rotations. Tulungan ang lane na may magandang opportunity.</p></article>
+          <article><small>PHASE 03</small><h3>3–5 MINUTES · OBJECTIVES</h3><p>Maghanda sa Turtle at piliin ang laban batay sa positioning at resources ng team.</p></article>
+          <article><small>TEAM RULE</small><h3>PLAY TOGETHER</h3><p>Huwag mag-solo engage kung hindi kayang sumunod ng teammates.</p></article>
+        </div>
+      </section>
+    `,
+
+    roles: `
+      <section class="glass content-card">
+        <p class="eyebrow">RESPONSIBILITIES</p>
+        <h2>ROLE <span>GUIDE</span></h2>
+        <div class="role-list">
+          ${roleGuides.map(([role, name, desc]) => `
+            <article class="glass role-card">
+              <small>${escapeHTML(role)}</small>
+              <h3>${escapeHTML(name)}</h3>
+              <p>${escapeHTML(desc)}</p>
+            </article>
+          `).join("")}
+        </div>
+      </section>
+    `,
+
+    training: `
+      <section class="glass content-card">
+        <p class="eyebrow">SQUAD DEVELOPMENT</p>
+        <h2>TRAINING <span>CHECKLIST</span></h2>
+        <p class="muted">Markahan ang natapos. Naka-save ito sa device na ginagamit mo.</p>
+        <div class="training-list">
+          ${trainingTasks.map((task, index) => `
+            <label class="training-item">
+              <input type="checkbox" data-training="${index}">
+              <span>${escapeHTML(task)}</span>
+            </label>
+          `).join("")}
+        </div>
+        <p id="trainingProgress" class="muted"></p>
+        <button class="btn quiet" id="resetTraining">RESET CHECKLIST</button>
+      </section>
+    `,
+
+    achievements: `
+      <section class="glass content-card achievement-page">
+        <p class="eyebrow">BEYOND THE BATTLEFIELD</p>
+        <h2>SCHOOL <span>ACHIEVEMENTS</span></h2>
+        <p class="muted">Celebrating excellence, dedication, and achievements beyond esports.</p>
+
+        <article class="glass achievement-card">
+          <div class="achievement-emblem">★</div>
+          <p class="achievement-label">ACADEMIC RECOGNITION</p>
+          <h2>HIGH <span>HONORS</span></h2>
+          <div class="achievement-divider"></div>
+          <p class="achievement-player">ZxRuthless</p>
+          <h3>Joseph P. Solo Jr.</h3>
+          <span class="achievement-badge">SCHOOL ACHIEVEMENT</span>
+          <p class="achievement-description">
+            Recognized for academic excellence and dedication.
+          </p>
+        </article>
+
+        <p class="achievement-footer">EXCELLENCE HAS NO BOUNDARIES. RISE ABOVE.</p>
+      </section>
+    `,
+
+    squad: `
+      <section class="glass content-card">
+        <p class="eyebrow">THE FIVE PILLARS</p>
+        <h2>ACE <span>SQUAD</span></h2>
+        <div class="role-list">
+          ${roleGuides.map(([role, name, desc]) => `
+            <article class="glass role-card">
+              <small>${escapeHTML(role)}</small>
+              <h3>${escapeHTML(name)}</h3>
+              <p>${escapeHTML(desc)}</p>
+            </article>
+          `).join("")}
+        </div>
+        <p class="motto">ONE TEAM. ONE EMPIRE.</p>
+      </section>
+    `
+  };
+
+  pageContent.innerHTML = pages[page] || pages.dashboard;
+  setupPage(page);
+}
+
+function setupPage(page) {
+  if (page === "shotcalls") {
+    const search = $("shotSearch");
+    const grid = $("shotcallGrid");
+
+    search.addEventListener("input", () => {
+      const query = search.value.toLowerCase();
+
+      grid.querySelectorAll(".call-card").forEach(card => {
+        card.classList.toggle(
+          "hidden",
+          !card.textContent.toLowerCase().includes(query)
+        );
+      });
+    });
+
+    grid.addEventListener("click", async event => {
+      const button = event.target.closest("[data-call]");
+      if (!button) return;
+
+      const text = button.dataset.call;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyStatus").textContent = text + " copied!";
+      } catch {
+        $("copyStatus").textContent = "Copy unavailable. Call: " + text;
+      }
+    });
+  }
+
+  if (page === "training") {
+    const storageKey = "ace-training-" + currentMember.name.toLowerCase();
+    let saved = {};
+
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch {
+      saved = {};
+    }
+
+    const boxes = [...pageContent.querySelectorAll("[data-training]")];
+
+    function updateProgress() {
+      const completed = boxes.filter(box => box.checked).length;
+      $("trainingProgress").textContent =
+        `Progress: ${completed}/${boxes.length} completed`;
+    }
+
+    boxes.forEach(box => {
+      box.checked = Boolean(saved[box.dataset.training]);
+
+      box.addEventListener("change", () => {
+        saved[box.dataset.training] = box.checked;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+        updateProgress();
+      });
+    });
+
+    $("resetTraining").addEventListener("click", () => {
+      saved = {};
+      localStorage.removeItem(storageKey);
+      boxes.forEach(box => box.checked = false);
+      updateProgress();
+    });
+
+    updateProgress();
+  }
+}
+
+enterBtn.addEventListener("click", openLogin);
+loginBtn.addEventListener("click", authorize);
+backBtn.addEventListener("click", () => show(home));
+logoutBtn.addEventListener("click", logout);
+
+memberName.addEventListener("keydown", event => {
+  if (event.key === "Enter") authorize();
 });
 
+document.querySelector(".tabs").addEventListener("click", event => {
+  const tab = event.target.closest("[data-page]");
+  if (!tab || !currentMember) return;
+  renderPage(tab.dataset.page);
+});
+
+$("year").textContent = new Date().getFullYear();
 show(home);

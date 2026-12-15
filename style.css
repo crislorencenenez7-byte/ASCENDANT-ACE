@@ -1,241 +1,444 @@
-:root {
-  --gold: #d6ad53;
-  --gold-light: #f5d98e;
-  --bg: #080808;
-  --panel: #141414;
-  --muted: #a7a7a7;
-  --border: rgba(214,173,83,.25);
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+
+const home = $("home");
+const identity = $("identity");
+const login = $("login");
+const portal = $("portal");
+const enterBtn = $("enterBtn");
+const loginBtn = $("loginBtn");
+const backBtn = $("backBtn");
+const logoutBtn = $("logoutBtn");
+const memberName = $("memberName");
+const loginError = $("loginError");
+const welcomeName = $("welcomeName");
+const welcomeRole = $("welcomeRole");
+const pageContent = $("pageContent");
+
+const members = {
+  "jmtzy": { name: "JMTzy", role: "EXP LANE" },
+  "crissss": { name: "Crissss", role: "JUNGLE" },
+  "merryqt": { name: "Merryqt", role: "MID LANE" },
+  "zxruthless": { name: "ZxRuthless", role: "ROAM" },
+  "vhintzy_offial": { name: "VhinTzy_Offial", role: "GOLD LANE" }
+};
+
+const shotcalls = [
+  ["GROUP UP", "Magtipon kasama ang squad bago magsimula ang team fight."],
+  ["ROTATE", "Lumipat sa ibang lane o objective kasama ang teammates."],
+  ["COLLAPSE", "Sabay-sabay na umatake sa napiling target."],
+  ["RETREAT", "Umatras at huwag ipilit ang laban."],
+  ["DISENGAGE", "Itigil ang laban at lumayo sa kalaban."],
+  ["INITIATE", "Simulan ang team fight kapag may magandang pagkakataon."],
+  ["CONTEST", "Makipag-agawan sa objective kung kaya ng team."],
+  ["SECURE", "Siguraduhing makuha ang objective."],
+  ["RESET", "Bumalik, mag-heal, bumili at maghanda ulit."],
+  ["FREE HIT", "Atakihin ang ligtas na target nang walang pressure."],
+  ["PICK OFF", "Sikaping mahuli ang kalaban na hiwalay sa team."],
+  ["SPLIT PUSH", "Mag-pressure sa ibang lane habang abala ang kalaban."],
+  ["PEEL", "Protektahan ang damage dealer ng team."],
+  ["CHECK BUSH", "Tingnan ang bush nang may tamang suporta."],
+  ["DON'T FORCE", "Huwag ipilit ang laban kapag dehado."]
+];
+
+const roleGuides = [
+  ["EXP LANE", "JMTzy", "Panatilihin ang lane pressure, bantayan ang map at tumulong sa Turtle o team fight."],
+  ["JUNGLE", "Crissss", "Unahin ang farming efficiency, Turtle/Lord timing at objective coordination."],
+  ["MID LANE", "Merryqt", "I-clear ang wave at tumulong sa rotations para magkaroon ng numerical advantage."],
+  ["ROAM", "ZxRuthless", "Magbigay ng vision, protektahan ang teammates at mag-initiate kapag handa ang team."],
+  ["GOLD LANE", "VhinTzy_Offial", "Mag-farm nang ligtas, panatilihin ang positioning at magbigay ng damage sa tamang oras."]
+];
+
+const trainingTasks = [
+  "Warm-up bago mag-ranked",
+  "I-check ang minimap nang regular",
+  "Pag-usapan ang draft at team composition",
+  "Mag-practice ng role-specific combos",
+  "I-review ang mga pagkakamali pagkatapos ng match",
+  "Mag-coordinate sa Turtle at Lord objectives",
+  "Panatilihin ang maayos na communication"
+];
+
+let currentMember = null;
+
+function show(element) {
+  [home, identity, login, portal].forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  if (element === home) {
+    home.classList.remove("hidden");
+    identity.classList.remove("hidden");
+  } else {
+    element.classList.remove("hidden");
+  }
 }
 
-* { box-sizing: border-box; }
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 
-body {
-  margin: 0;
-  min-height: 100vh;
+function openLogin() {
+  loginError.textContent = "";
+  memberName.value = "";
+  show(login);
+  memberName.focus();
+}
+
+function authorize() {
+  const key = memberName.value.trim().toLowerCase();
+  const member = members[key];
+
+  if (!member) {
+    loginError.textContent = "Name not recognized. Use your registered squad name.";
+    return;
+  }
+
+  currentMember = member;
+  welcomeName.textContent = member.name;
+  welcomeRole.textContent = member.role + " • ASCENDANT EMPIRE";
+  logoutBtn.classList.remove("hidden");
+
+  show(portal);
+  renderPage("dashboard");
+}
+
+function logout() {
+  currentMember = null;
+  logoutBtn.classList.add("hidden");
+  show(home);
+}
+
+function renderPage(page) {
+  document.body.dataset.activePage = page;
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.page === page);
+  });
+
+  const pages = {
+    dashboard: `
+      <section class="glass content-card">
+        <p class="eyebrow">COMMAND CENTER</p>
+        <h2>THE EMPIRE <span>OVERVIEW</span></h2>
+        <p class="muted">One team. One objective. Consistent improvement.</p>
+        <div class="dashboard-grid">
+          <article class="glass mini-card"><small>SQUAD MEMBERS</small><h3>05</h3><p>Five core roles</p></article>
+          <article class="glass mini-card"><small>TEAM IDENTITY</small><h3>ACE</h3><p>Rise above</p></article>
+          <article class="glass mini-card"><small>MAIN PRIORITY</small><h3>OBJECTIVES</h3><p>Play as one</p></article>
+        </div>
+      </section>
+      <section class="glass content-card">
+        <p class="eyebrow">CURRENT MEMBER</p>
+        <h2>${escapeHTML(currentMember.name)}</h2>
+        <p class="muted">${escapeHTML(currentMember.role)}</p>
+        <p>Communicate clearly, respect every role, and make decisions together.</p>
+      </section>
+    `,
+
+    shotcalls: `
+      <section class="glass content-card">
+        <p class="eyebrow">TEAM COMMUNICATION</p>
+        <h2>TACTICAL <span>SHOTCALLS</span></h2>
+        <p class="muted">Pumili ng call para kopyahin at ipadala sa squad chat.</p>
+        <input id="shotSearch" placeholder="Search shotcalls...">
+        <div class="shotcall-grid" id="shotcallGrid">
+          ${shotcalls.map(([name, desc]) => `
+            <button class="glass call-card" data-call="${escapeHTML(name)}">
+              <strong>${escapeHTML(name)}</strong>
+              <small>${escapeHTML(desc)}</small>
+            </button>
+          `).join("")}
+        </div>
+        <p id="copyStatus" class="muted" aria-live="polite"></p>
+      </section>
+    `,
+
+    gameplay: `
+      <section class="glass content-card">
+        <p class="eyebrow">MATCH STRATEGY</p>
+        <h2>EARLY GAME <span>GAME PLAN</span></h2>
+        <div class="plan-list">
+          <article><small>PHASE 01</small><h3>0–1 MINUTE · SETUP</h3><p>Ayusin ang lanes, vision at initial jungle rotations. Iwasan ang unnecessary trades.</p></article>
+          <article><small>PHASE 02</small><h3>1–3 MINUTES · PRESSURE</h3><p>Mag-coordinate ng rotations. Tulungan ang lane na may magandang opportunity.</p></article>
+          <article><small>PHASE 03</small><h3>3–5 MINUTES · OBJECTIVES</h3><p>Maghanda sa Turtle at piliin ang laban batay sa positioning at resources ng team.</p></article>
+          <article><small>TEAM RULE</small><h3>PLAY TOGETHER</h3><p>Huwag mag-solo engage kung hindi kayang sumunod ng teammates.</p></article>
+        </div>
+      </section>
+    `,
+
+    roles: `
+      <section class="glass content-card">
+        <p class="eyebrow">RESPONSIBILITIES</p>
+        <h2>ROLE <span>GUIDE</span></h2>
+        <div class="role-list">
+          ${roleGuides.map(([role, name, desc]) => `
+            <article class="glass role-card">
+              <small>${escapeHTML(role)}</small>
+              <h3>${escapeHTML(name)}</h3>
+              <p>${escapeHTML(desc)}</p>
+            </article>
+          `).join("")}
+        </div>
+      </section>
+    `,
+
+    training: `
+      <section class="glass content-card">
+        <p class="eyebrow">SQUAD DEVELOPMENT</p>
+        <h2>TRAINING <span>CHECKLIST</span></h2>
+        <p class="muted">Markahan ang natapos. Naka-save ito sa device na ginagamit mo.</p>
+        <div class="training-list">
+          ${trainingTasks.map((task, index) => `
+            <label class="training-item">
+              <input type="checkbox" data-training="${index}">
+              <span>${escapeHTML(task)}</span>
+            </label>
+          `).join("")}
+        </div>
+        <p id="trainingProgress" class="muted"></p>
+        <button class="btn quiet" id="resetTraining">RESET CHECKLIST</button>
+      </section>
+    `,
+
+    achievements: `
+      <section class="glass content-card achievement-page">
+        <p class="eyebrow">BEYOND THE BATTLEFIELD</p>
+        <h2>SCHOOL <span>ACHIEVEMENTS</span></h2>
+        <p class="muted">Celebrating excellence, dedication, and achievements beyond esports.</p>
+
+        <article class="glass achievement-card">
+          <div class="achievement-emblem">★</div>
+          <p class="achievement-label">ACADEMIC RECOGNITION</p>
+          <h2>HIGH <span>HONORS</span></h2>
+          <div class="achievement-divider"></div>
+          <p class="achievement-player">ZxRuthless</p>
+          <h3>Joseph P. Solo Jr.</h3>
+          <span class="achievement-badge">SCHOOL ACHIEVEMENT</span>
+          <p class="achievement-description">
+            Recognized for academic excellence and dedication.
+          </p>
+        </article>
+
+        <p class="achievement-footer">EXCELLENCE HAS NO BOUNDARIES. RISE ABOVE.</p>
+      </section>
+    `,
+
+    squad: `
+      <section class="glass content-card">
+        <p class="eyebrow">THE FIVE PILLARS</p>
+        <h2>ACE <span>SQUAD</span></h2>
+        <div class="role-list">
+          ${roleGuides.map(([role, name, desc]) => `
+            <article class="glass role-card">
+              <small>${escapeHTML(role)}</small>
+              <h3>${escapeHTML(name)}</h3>
+              <p>${escapeHTML(desc)}</p>
+            </article>
+          `).join("")}
+        </div>
+        <p class="motto">ONE TEAM. ONE EMPIRE.</p>
+      </section>
+    `
+  };
+
+  pageContent.innerHTML = pages[page] || pages.dashboard;
+  setupPage(page);
+}
+
+function setupPage(page) {
+  if (page === "shotcalls") {
+    const search = $("shotSearch");
+    const grid = $("shotcallGrid");
+
+    search.addEventListener("input", () => {
+      const query = search.value.toLowerCase();
+
+      grid.querySelectorAll(".call-card").forEach(card => {
+        card.classList.toggle(
+          "hidden",
+          !card.textContent.toLowerCase().includes(query)
+        );
+      });
+    });
+
+    grid.addEventListener("click", async event => {
+      const button = event.target.closest("[data-call]");
+      if (!button) return;
+
+      const text = button.dataset.call;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyStatus").textContent = text + " copied!";
+      } catch {
+        $("copyStatus").textContent = "Copy unavailable. Call: " + text;
+      }
+    });
+  }
+
+  if (page === "training") {
+    const storageKey = "ace-training-" + currentMember.name.toLowerCase();
+    let saved = {};
+
+    try {
+      saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    } catch {
+      saved = {};
+    }
+
+    const boxes = [...pageContent.querySelectorAll("[data-training]")];
+
+    function updateProgress() {
+      const completed = boxes.filter(box => box.checked).length;
+      $("trainingProgress").textContent =
+        `Progress: ${completed}/${boxes.length} completed`;
+    }
+
+    boxes.forEach(box => {
+      box.checked = Boolean(saved[box.dataset.training]);
+
+      box.addEventListener("change", () => {
+        saved[box.dataset.training] = box.checked;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+        updateProgress();
+      });
+    });
+
+    $("resetTraining").addEventListener("click", () => {
+      saved = {};
+      localStorage.removeItem(storageKey);
+      boxes.forEach(box => box.checked = false);
+      updateProgress();
+    });
+
+    updateProgress();
+  }
+}
+
+enterBtn.addEventListener("click", openLogin);
+loginBtn.addEventListener("click", authorize);
+backBtn.addEventListener("click", () => show(home));
+logoutBtn.addEventListener("click", logout);
+
+memberName.addEventListener("keydown", event => {
+  if (event.key === "Enter") authorize();
+});
+
+document.querySelector(".tabs").addEventListener("click", event => {
+  const tab = event.target.closest("[data-page]");
+  if (!tab || !currentMember) return;
+  renderPage(tab.dataset.page);
+});
+
+$("year").textContent = new Date().getFullYear();
+show(home);
+
+
+/* SCHOOL ACHIEVEMENTS */
+body[data-active-page="achievements"]::before {
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(214,173,83,.12), transparent 45%),
-    var(--bg);
-  color: #f5f5f5;
-  font-family: Arial, Helvetica, sans-serif;
+    radial-gradient(ellipse at 50% 20%, rgba(238,190,94,.32), transparent 45%),
+    radial-gradient(ellipse at 15% 85%, rgba(111,76,39,.25), transparent 45%),
+    linear-gradient(145deg, #09090e, #211a12 52%, #08090d);
 }
 
-button, input { font: inherit; }
-
-.topbar {
-  height: 72px;
-  padding: 0 7%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  background: rgba(8,8,8,.9);
-}
-
-.brand {
-  color: var(--gold-light);
-  font-size: 27px;
-  font-weight: 900;
-  text-decoration: none;
-  letter-spacing: 2px;
-}
-.brand span { color: white; }
-.top-label {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 3px;
-}
-
-main {
-  width: min(1050px, 90%);
-  min-height: calc(100vh - 140px);
-  margin: auto;
-  padding: 65px 0;
-}
-
-.hero {
-  min-height: 570px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
+.achievement-page {
   text-align: center;
 }
 
-.eyebrow {
-  color: var(--gold);
-  font-size: 11px;
-  font-weight: bold;
-  letter-spacing: 3px;
+.achievement-card {
+  max-width: 620px;
+  margin: 32px auto;
+  padding: clamp(25px, 6vw, 48px);
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(232,189,98,.19), transparent 65%),
+    linear-gradient(145deg, rgba(255,255,255,.09), rgba(255,255,255,.02));
+  border: 1px solid rgba(232,189,98,.48);
+  box-shadow: 0 20px 65px rgba(0,0,0,.35), inset 0 0 35px rgba(232,189,98,.045);
+  animation: acePanelIn .8s ease both;
 }
 
-h1 {
-  margin: 22px 0 8px;
-  font-size: clamp(48px, 10vw, 100px);
-  line-height: .94;
-  letter-spacing: -4px;
-  font-weight: 900;
-}
-h1 span { color: var(--gold); }
-
-.motto {
-  color: var(--gold-light);
-  letter-spacing: 4px;
-  font-size: 13px;
-  font-weight: bold;
-}
-.intro, .login-panel p { color: var(--muted); }
-
-.gold-btn {
-  border: 0;
-  background: linear-gradient(120deg, #b88b32, #f4d68b);
-  color: #111;
-  padding: 15px 25px;
-  margin-top: 20px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  cursor: pointer;
-  border-radius: 4px;
-}
-.gold-btn:hover { filter: brightness(1.1); }
-
-.login-panel {
-  width: min(430px, 100%);
-  margin: 45px auto;
-  padding: 35px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  text-align: center;
-}
-.login-panel h2 { letter-spacing: 3px; }
-.login-panel input {
-  width: 100%;
-  padding: 15px;
-  margin-top: 15px;
-  color: white;
-  background: #090909;
-  border: 1px solid #444;
-  border-radius: 4px;
-  outline: none;
-}
-.login-panel input:focus { border-color: var(--gold); }
-.login-panel .gold-btn { width: 100%; }
-.error { color: #ff7777 !important; min-height: 18px; }
-.text-btn {
-  margin-top: 18px;
-  background: none;
-  border: 0;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.portal { padding-top: 10px; }
-.welcome {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 25px;
-  border: 1px solid var(--border);
-  background: linear-gradient(110deg, #19160f, #111);
-  border-radius: 8px;
-}
-.welcome h2 {
-  margin: 10px 0 5px;
-  font-size: 30px;
-  letter-spacing: 2px;
-}
-.role-label {
-  margin: 0;
-  color: var(--gold-light);
-  font-size: 12px;
-  letter-spacing: 2px;
-}
-.crest {
-  width: 72px;
-  height: 72px;
+.achievement-emblem {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 20px;
   display: grid;
   place-items: center;
-  border: 2px solid var(--gold);
-  color: var(--gold-light);
-  font-weight: 900;
-  font-size: 21px;
-  transform: rotate(45deg);
+  border-radius: 50%;
+  font-size: 38px;
+  color: #211707;
+  background: linear-gradient(145deg, #fff0bd, #c9953e);
+  box-shadow: 0 0 35px rgba(232,189,98,.28);
 }
-.crest { outline: 1px solid rgba(214,173,83,.3); outline-offset: 5px; }
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 20px 0 12px;
+.achievement-label {
+  color: #d9b66f;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
 }
-.tab {
-  flex: 0 0 auto;
-  padding: 12px 16px;
-  background: #151515;
-  color: #bbb;
-  border: 1px solid #292929;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.tab.active {
-  background: var(--gold);
-  color: #111;
-  border-color: var(--gold);
-  font-weight: bold;
-}
-.content-card {
-  min-height: 260px;
-  padding: 25px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-.content-card h3 {
-  color: var(--gold-light);
-  letter-spacing: 2px;
-  margin-top: 0;
-}
-.content-card p, .content-card li { color: #c6c6c6; line-height: 1.7; }
-.content-card strong { color: var(--gold-light); }
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
-}
-.info-box {
-  padding: 17px;
-  background: #0c0c0c;
-  border: 1px solid #29251b;
-  border-radius: 5px;
-}
-.info-box small { color: var(--muted); }
-.info-box h4 { margin: 8px 0 0; color: var(--gold-light); }
 
-.small-btn {
-  background: transparent;
-  border: 1px solid var(--gold);
-  color: var(--gold-light);
-  padding: 9px 13px;
-  cursor: pointer;
+.achievement-card h2 {
+  font-size: clamp(28px, 7vw, 43px);
+  margin: 14px 0;
 }
-.hidden { display: none !important; }
 
-footer {
-  border-top: 1px solid var(--border);
-  padding: 20px;
-  text-align: center;
-  color: #777;
-  font-size: 10px;
+.achievement-card h2 span {
+  color: #f1c875;
+}
+
+.achievement-divider {
+  height: 1px;
+  max-width: 240px;
+  margin: 22px auto;
+  background: linear-gradient(90deg, transparent, #e8bd62, transparent);
+}
+
+.achievement-player {
+  color: #e8bd62;
+  font-family: Orbitron, sans-serif;
+  font-weight: 800;
+  font-size: 19px;
   letter-spacing: 2px;
 }
 
-@media (max-width: 600px) {
-  main { padding: 35px 0; }
-  .topbar { padding: 0 5%; }
-  .top-label { font-size: 9px; letter-spacing: 1px; }
-  .welcome { padding: 18px; }
-  .welcome h2 { font-size: 23px; }
-  .crest { width: 55px; height: 55px; font-size: 17px; }
-  .login-panel { padding: 25px 20px; }
+.achievement-card h3 {
+  color: #fff;
+  font-size: 22px;
+  margin: 10px 0 18px;
+}
+
+.achievement-badge {
+  display: inline-block;
+  padding: 9px 16px;
+  border: 1px solid rgba(232,189,98,.55);
+  border-radius: 30px;
+  color: #f5d797;
+  background: rgba(232,189,98,.1);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.achievement-description {
+  color: #c8c1b4;
+  line-height: 1.7;
+  margin-top: 22px;
+}
+
+.achievement-footer {
+  color: #d7b66f;
+  font-size: 11px;
+  letter-spacing: 2px;
+  line-height: 1.8;
 }
