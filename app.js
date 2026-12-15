@@ -243,6 +243,64 @@ function renderPage(page) {
       </section>
     `,
 
+
+    stats: `
+      <section class="glass content-card ace-upgrade">
+        <p class="eyebrow">PERFORMANCE TRACKER</p>
+        <h2>SQUAD <span>STATISTICS</span></h2>
+        <p class="muted">Personal match records for ${escapeHTML(currentMember.name)}. Saved on this device.</p>
+        <div class="ace-stat-grid">
+          ${["wins","losses","mvp"].map(k => `
+            <article class="glass ace-stat-card">
+              <small>${k.toUpperCase()}</small>
+              <strong id="stat-${k}">0</strong>
+              <div class="ace-actions">
+                <button class="btn quiet" data-stat="${k}" data-delta="-1">−</button>
+                <button class="btn goldbtn" data-stat="${k}" data-delta="1">+</button>
+              </div>
+            </article>
+          `).join("")}
+          <article class="glass ace-stat-card">
+            <small>WIN RATE</small>
+            <strong id="stat-rate">0%</strong>
+            <p class="muted">Based on recorded wins and losses</p>
+          </article>
+        </div>
+        <button class="btn quiet" id="resetStats">RESET MY STATS</button>
+      </section>
+    `,
+
+    schedule: `
+      <section class="glass content-card ace-upgrade">
+        <p class="eyebrow">TEAM OPERATIONS</p>
+        <h2>MATCH <span>SCHEDULE</span></h2>
+        <p class="muted">Create a local schedule for your squad.</p>
+        <form id="scheduleForm" class="ace-form">
+          <input id="eventTitle" maxlength="70" placeholder="Event or match title" required>
+          <div class="ace-form-grid">
+            <input id="eventDate" type="date" required>
+            <input id="eventTime" type="time" required>
+          </div>
+          <input id="eventDetails" maxlength="180" placeholder="Details (optional)">
+          <button class="btn goldbtn" type="submit">ADD TO SCHEDULE +</button>
+        </form>
+        <div id="scheduleList" class="ace-saved-list"></div>
+      </section>
+    `,
+
+    announcements: `
+      <section class="glass content-card ace-upgrade">
+        <p class="eyebrow">ACE BULLETIN</p>
+        <h2>SQUAD <span>ANNOUNCEMENTS</span></h2>
+        <p class="muted">Post updates visible on this device.</p>
+        <form id="announcementForm" class="ace-form">
+          <textarea id="announcementText" maxlength="500" rows="4" placeholder="Write a squad announcement..." required></textarea>
+          <button class="btn goldbtn" type="submit">PUBLISH ANNOUNCEMENT +</button>
+        </form>
+        <div id="announcementList" class="ace-saved-list"></div>
+      </section>
+    `,
+
     squad: `
       <section class="glass content-card">
         <p class="eyebrow">THE FIVE PILLARS</p>
@@ -333,6 +391,128 @@ function setupPage(page) {
 
     updateProgress();
   }
+
+  if (page === "stats") {
+    const key = "ace-stats-" + currentMember.name.toLowerCase();
+    const read = () => {
+      try { return JSON.parse(localStorage.getItem(key) || '{"wins":0,"losses":0,"mvp":0}'); }
+      catch { return {wins:0,losses:0,mvp:0}; }
+    };
+    let data = read();
+
+    function paint() {
+      ["wins","losses","mvp"].forEach(k => {
+        $( "stat-" + k ).textContent = Number(data[k]) || 0;
+      });
+      const total = (Number(data.wins)||0) + (Number(data.losses)||0);
+      $("stat-rate").textContent = total
+        ? Math.round((Number(data.wins)||0) / total * 100) + "%"
+        : "0%";
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    pageContent.querySelectorAll("[data-stat]").forEach(button => {
+      button.addEventListener("click", () => {
+        const k = button.dataset.stat;
+        data[k] = Math.max(0, (Number(data[k]) || 0) + Number(button.dataset.delta));
+        paint();
+      });
+    });
+    $("resetStats").addEventListener("click", () => {
+      data = {wins:0,losses:0,mvp:0};
+      paint();
+    });
+    paint();
+  }
+
+  if (page === "schedule") {
+    const key = "ace-schedule";
+    const read = () => {
+      try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+      catch { return []; }
+    };
+    let events = read();
+    const list = $("scheduleList");
+
+    function paint() {
+      events.sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+      list.innerHTML = events.length ? events.map((item,index) => `
+        <article class="glass ace-saved-item">
+          <div>
+            <small>${escapeHTML(item.date)} · ${escapeHTML(item.time)}</small>
+            <h3>${escapeHTML(item.title)}</h3>
+            <p>${escapeHTML(item.details || "ACE squad event")}</p>
+          </div>
+          <button class="btn quiet" data-remove-event="${index}">REMOVE</button>
+        </article>
+      `).join("") : '<p class="muted">No events scheduled yet.</p>';
+      localStorage.setItem(key, JSON.stringify(events));
+    }
+
+    $("scheduleForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const title = $("eventTitle").value.trim();
+      const date = $("eventDate").value;
+      const time = $("eventTime").value;
+      if (!title || !date || !time) return;
+      events.push({title,date,time,details:$("eventDetails").value.trim()});
+      event.target.reset();
+      paint();
+    });
+
+    list.addEventListener("click", event => {
+      const button = event.target.closest("[data-remove-event]");
+      if (!button) return;
+      events.splice(Number(button.dataset.removeEvent),1);
+      paint();
+    });
+    paint();
+  }
+
+  if (page === "announcements") {
+    const key = "ace-announcements";
+    const read = () => {
+      try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+      catch { return []; }
+    };
+    let posts = read();
+    const list = $("announcementList");
+
+    function paint() {
+      list.innerHTML = posts.length ? posts.map((post,index) => `
+        <article class="glass ace-saved-item">
+          <div>
+            <small>${escapeHTML(post.author)} · ${escapeHTML(post.date)}</small>
+            <p class="ace-post-text">${escapeHTML(post.text)}</p>
+          </div>
+          <button class="btn quiet" data-remove-post="${index}">REMOVE</button>
+        </article>
+      `).join("") : '<p class="muted">No announcements yet.</p>';
+      localStorage.setItem(key, JSON.stringify(posts));
+    }
+
+    $("announcementForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const text = $("announcementText").value.trim();
+      if (!text) return;
+      posts.unshift({
+        text,
+        author:currentMember.name,
+        date:new Date().toLocaleString()
+      });
+      event.target.reset();
+      paint();
+    });
+
+    list.addEventListener("click", event => {
+      const button = event.target.closest("[data-remove-post]");
+      if (!button) return;
+      posts.splice(Number(button.dataset.removePost),1);
+      paint();
+    });
+    paint();
+  }
+
 }
 
 enterBtn.addEventListener("click", openLogin);
