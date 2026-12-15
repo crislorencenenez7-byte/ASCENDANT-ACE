@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+  <title>ASCENDANT EMPIRE | ACE</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">ACE<span>.</span></a>
+    <div class="top-label">ASCENDANT EMPIRE</div>
+    <button id="logoutBtn" class="small-btn hidden">LOG OUT</button>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="eyebrow">MOBILE LEGENDS • ESPORTS SQUAD</div>
+      <h1>ASCENDANT<br><span>EMPIRE</span></h1>
+      <p class="motto">RISE ABOVE. RULE THE GAME.</p>
+      <p class="intro">One team. One empire. One purpose.</p>
+      <button id="enterBtn" class="gold-btn">ENTER MEMBERS PORTAL</button>
+    </section>
+
+    <section id="login" class="login-panel hidden">
+      <div class="eyebrow">PRIVATE SQUAD ACCESS</div>
+      <h2>MEMBER LOGIN</h2>
+      <p>Enter your registered squad name.</p>
+      <input id="memberName" type="text" placeholder="Enter your member name" autocomplete="off">
+      <button id="loginBtn" class="gold-btn">CONTINUE</button>
+      <p id="loginError" class="error"></p>
+      <button id="backBtn" class="text-btn">← Back to home</button>
+    </section>
+
+    <section id="portal" class="portal hidden">
+      <div class="welcome">
+        <div>
+          <div class="eyebrow">WELCOME TO THE EMPIRE</div>
+          <h2 id="welcomeName">PLAYER</h2>
+          <p id="welcomeRole" class="role-label">ROLE</p>
+        </div>
+        <div class="crest">ACE</div>
+      </div>
+
+      <nav class="tabs" aria-label="Member portal navigation">
+        <button class="tab active" data-tab="dashboard">Dashboard</button>
+        <button class="tab" data-tab="shotcalls">Shotcalls</button>
+        <button class="tab" data-tab="gameplay">Gameplay</button>
+        <button class="tab" data-tab="roles">Role Guide</button>
+        <button class="tab" data-tab="training">Training</button>
+        <button class="tab" data-tab="squad">Squad</button>
+      </nav>
+
+      <div id="tabContent" class="content-card"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 ASCENDANT EMPIRE • ACE</p>
+    <p>RISE ABOVE. RULE THE GAME.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
