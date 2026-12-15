@@ -216,11 +216,11 @@ function renderPage(page) {
         <article class="glass achievement-card">
           <div class="achievement-emblem">★</div>
           <p class="achievement-label">ACADEMIC RECOGNITION</p>
-          <h2>HIGH <span>HONORS</span></h2>
+          <h2>SCIENCE <span>91</span></h2>
           <div class="achievement-divider"></div>
-          <p class="achievement-player">ZxRuthless</p>
-          <h3>Joseph P. Solo Jr.</h3>
-          <span class="achievement-badge">SCHOOL ACHIEVEMENT</span>
+          <p class="achievement-player">Crissss</p>
+          <h3>Cris Lorence M. Neñez</h3>
+          <span class="achievement-badge">SCIENCE • GRADE 91</span>
           <p class="achievement-description">
             Recognized for academic excellence and dedication.
           </p>
