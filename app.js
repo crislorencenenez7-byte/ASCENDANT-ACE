@@ -220,58 +220,6 @@ function updateSeasonCountdown() {
 
 
 
-function updateSeasonCountdown() {
-  const display = $("seasonCountdown");
-
-  if (seasonCountdownInterval) {
-    clearInterval(seasonCountdownInterval);
-    seasonCountdownInterval = null;
-  }
-
-  if (!display) return;
-
-  // December 16, 2026 at 4:00 PM in the Philippines (UTC+8).
-  const target = Date.UTC(2026, 11, 16, 8, 0, 0);
-
-  function tick() {
-    const remaining = target - Date.now();
-
-    if (remaining <= 0) {
-      display.innerHTML = '<div class="ace-season-ended">NEW SEASON BEGUN</div>';
-      if (seasonCountdownInterval) {
-        clearInterval(seasonCountdownInterval);
-        seasonCountdownInterval = null;
-      }
-      return;
-    }
-
-    const totalSeconds = Math.floor(remaining / 1000);
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    const parts = [
-      [days, "DAYS"],
-      [hours, "HOURS"],
-      [minutes, "MINUTES"],
-      [seconds, "SECONDS"]
-    ];
-
-    display.innerHTML = parts.map(([value, label]) => `
-      <div class="ace-count-unit">
-        <strong>${String(value).padStart(2, "0")}</strong>
-        <small>${label}</small>
-      </div>
-    `).join("");
-  }
-
-  tick();
-  if (Date.now() < target) {
-    seasonCountdownInterval = setInterval(tick, 1000);
-  }
-}
-
 function renderPage(page) {
   document.body.dataset.activePage = page;
   document.querySelectorAll(".tab").forEach(tab => {
@@ -299,15 +247,7 @@ function renderPage(page) {
         </div>
         <p class="ace-season-target">DECEMBER 16, 2026 · 4:00 PM · PHILIPPINE TIME</p>
       </section>
-      <section class="glass content-card ace-season-card">
-        <p class="eyebrow">THE NEXT ERA</p>
-        <h2>SEASON <span>COUNTDOWN</span></h2>
-        <p class="muted">A new chapter of ASCENDANT EMPIRE is approaching.</p>
-        <div id="seasonCountdown" class="ace-countdown" aria-live="polite">
-          <span>LOADING COUNTDOWN...</span>
-        </div>
-        <p class="ace-season-target">DECEMBER 16, 2026 · 4:00 PM · PHILIPPINE TIME</p>
-      </section>
+
       <section class="glass content-card">
         <p class="eyebrow">CURRENT MEMBER</p>
         <h2>${escapeHTML(currentMember.name)}</h2>
@@ -495,20 +435,13 @@ function renderPage(page) {
 
   pageContent.innerHTML = pages[page] || pages.dashboard;
 
-      // ACE_MOVE_SEASON_TIMER_TO_TOP
+      // ACE_COUNTDOWN_TOP: keep the single timer first on Dashboard.
       if (page === "dashboard") {
-        const timerSection = [...pageContent.querySelectorAll("section")]
-          .find(section =>
-            /SEASON COUNTDOWN|NEW SEASON BEGUN/i.test(section.textContent)
-          );
-
-        if (timerSection) {
-          pageContent.prepend(timerSection);
-        }
+        const timerSection = pageContent.querySelector(".ace-season-card");
+        if (timerSection) pageContent.prepend(timerSection);
       }
 
   setupPage(page);
-  updateSeasonCountdown();
   updateSeasonCountdown();
   paintAnnouncementBanner();
 }
