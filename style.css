@@ -82,3 +82,15 @@ footer{padding:24px 12px;text-align:center;color:#898276;border-top:1px solid va
 .ace-saved-item p{color:#ccc5b9;line-height:1.5;overflow-wrap:anywhere}
 .ace-post-text{white-space:pre-wrap}
 @media(max-width:700px){.ace-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ace-saved-item{align-items:flex-start;flex-direction:column}.ace-form-grid{grid-template-columns:1fr}}
+
+
+/* ACE ADMIN ACCESS + TOP ANNOUNCEMENT BANNER */
+#adminPasswordWrap{margin-top:10px}
+#adminPassword{width:100%;box-sizing:border-box;padding:13px;color:#fff;background:#090a0f;border:1px solid #e8bd6277;border-radius:6px}
+.ace-announcement-banner{margin:16px 0;padding:18px 20px;border:1px solid #e8bd62aa;border-radius:10px;background:linear-gradient(110deg,#3b2b13aa,#11110fee);box-shadow:0 8px 30px #0005}
+.ace-banner-heading{color:var(--bright);font:800 12px Orbitron,sans-serif;letter-spacing:1.5px;margin-bottom:12px}
+.ace-banner-post{padding:10px 0;border-top:1px solid #e8bd6244}
+.ace-banner-post strong{color:var(--gold);font:700 11px Orbitron,sans-serif}
+.ace-banner-post span{color:var(--muted);font-size:10px;margin-left:10px}
+.ace-banner-post p{color:#f0e9dc;line-height:1.5;margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:560px){.ace-announcement-banner{padding:14px}.ace-banner-post span{display:block;margin:5px 0 0}}

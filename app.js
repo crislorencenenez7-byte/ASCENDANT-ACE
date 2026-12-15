@@ -61,6 +61,7 @@ const trainingTasks = [
 ];
 
 let currentMember = null;
+let isCrissssAdmin = false;
 
 function show(element) {
   [home, identity, login, portal].forEach(section => {
@@ -88,13 +89,27 @@ function escapeHTML(value) {
 function openLogin() {
   loginError.textContent = "";
   memberName.value = "";
+  const pwWrap = $("adminPasswordWrap");
+  if (pwWrap) pwWrap.classList.add("hidden");
+  if ($("adminPassword")) $("adminPassword").value = "";
   show(login);
   memberName.focus();
 }
 
+memberName.addEventListener("input", () => {
+  const isCrissss = memberName.value.trim().toLowerCase() === "crissss";
+  $("adminPasswordWrap").classList.toggle("hidden", !isCrissss);
+  if (!isCrissss) $("adminPassword").value = "";
+});
+
 function authorize() {
   const key = memberName.value.trim().toLowerCase();
   const member = members[key];
+
+  if (key === "crissss" && $("adminPassword").value !== "1234") {
+    loginError.textContent = "Crissss admin password required or incorrect.";
+    return;
+  }
 
   if (!member) {
     loginError.textContent = "Name not recognized. Use your registered squad name.";
@@ -102,6 +117,7 @@ function authorize() {
   }
 
   currentMember = member;
+  isCrissssAdmin = key === "crissss";
   welcomeName.textContent = member.name;
   welcomeRole.textContent = member.role + " • ASCENDANT EMPIRE";
   logoutBtn.classList.remove("hidden");
@@ -112,8 +128,38 @@ function authorize() {
 
 function logout() {
   currentMember = null;
+  isCrissssAdmin = false;
   logoutBtn.classList.add("hidden");
   show(home);
+}
+
+
+function paintAnnouncementBanner() {
+  const banner = $("announcementBanner");
+  if (!banner) return;
+  let posts = [];
+  try {
+    posts = JSON.parse(localStorage.getItem("ace-announcements") || "[]");
+    if (!Array.isArray(posts)) posts = [];
+  } catch {
+    posts = [];
+  }
+  if (!posts.length) {
+    banner.classList.add("hidden");
+    banner.innerHTML = "";
+    return;
+  }
+  banner.innerHTML = `
+    <div class="ace-banner-heading">📢 ACE SQUAD ANNOUNCEMENTS</div>
+    ${posts.slice(0, 3).map(post => `
+      <article class="ace-banner-post">
+        <strong>${escapeHTML(post.author || "ACE ADMIN")}</strong>
+        <span>${escapeHTML(post.date || "")}</span>
+        <p>${escapeHTML(post.text || "")}</p>
+      </article>
+    `).join("")}
+  `;
+  banner.classList.remove("hidden");
 }
 
 function renderPage(page) {
@@ -274,8 +320,8 @@ function renderPage(page) {
       <section class="glass content-card ace-upgrade">
         <p class="eyebrow">TEAM OPERATIONS</p>
         <h2>MATCH <span>SCHEDULE</span></h2>
-        <p class="muted">Create a local schedule for your squad.</p>
-        <form id="scheduleForm" class="ace-form">
+        <p class="muted">${isCrissssAdmin ? "Admin access: manage squad events." : "View-only squad event schedule."}</p>
+        ${isCrissssAdmin ? `<form id="scheduleForm" class="ace-form">
           <input id="eventTitle" maxlength="70" placeholder="Event or match title" required>
           <div class="ace-form-grid">
             <input id="eventDate" type="date" required>
@@ -283,7 +329,7 @@ function renderPage(page) {
           </div>
           <input id="eventDetails" maxlength="180" placeholder="Details (optional)">
           <button class="btn goldbtn" type="submit">ADD TO SCHEDULE +</button>
-        </form>
+        </form>` : ""}
         <div id="scheduleList" class="ace-saved-list"></div>
       </section>
     `,
@@ -292,11 +338,11 @@ function renderPage(page) {
       <section class="glass content-card ace-upgrade">
         <p class="eyebrow">ACE BULLETIN</p>
         <h2>SQUAD <span>ANNOUNCEMENTS</span></h2>
-        <p class="muted">Post updates visible on this device.</p>
-        <form id="announcementForm" class="ace-form">
+        <p class="muted">${isCrissssAdmin ? "Admin access: publish squad announcements." : "Squad announcements — view only."}</p>
+        ${isCrissssAdmin ? `<form id="announcementForm" class="ace-form">
           <textarea id="announcementText" maxlength="500" rows="4" placeholder="Write a squad announcement..." required></textarea>
           <button class="btn goldbtn" type="submit">PUBLISH ANNOUNCEMENT +</button>
-        </form>
+        </form>` : ""}
         <div id="announcementList" class="ace-saved-list"></div>
       </section>
     `,
@@ -321,6 +367,7 @@ function renderPage(page) {
 
   pageContent.innerHTML = pages[page] || pages.dashboard;
   setupPage(page);
+  paintAnnouncementBanner();
 }
 
 function setupPage(page) {
@@ -443,13 +490,13 @@ function setupPage(page) {
             <h3>${escapeHTML(item.title)}</h3>
             <p>${escapeHTML(item.details || "ACE squad event")}</p>
           </div>
-          <button class="btn quiet" data-remove-event="${index}">REMOVE</button>
+          ${isCrissssAdmin ? `<button class="btn quiet" data-remove-event="${index}">REMOVE</button>` : ""}
         </article>
       `).join("") : '<p class="muted">No events scheduled yet.</p>';
       localStorage.setItem(key, JSON.stringify(events));
     }
 
-    $("scheduleForm").addEventListener("submit", event => {
+    if (isCrissssAdmin) $("scheduleForm").addEventListener("submit", event => {
       event.preventDefault();
       const title = $("eventTitle").value.trim();
       const date = $("eventDate").value;
@@ -460,7 +507,7 @@ function setupPage(page) {
       paint();
     });
 
-    list.addEventListener("click", event => {
+    if (isCrissssAdmin) list.addEventListener("click", event => {
       const button = event.target.closest("[data-remove-event]");
       if (!button) return;
       events.splice(Number(button.dataset.removeEvent),1);
@@ -485,13 +532,13 @@ function setupPage(page) {
             <small>${escapeHTML(post.author)} · ${escapeHTML(post.date)}</small>
             <p class="ace-post-text">${escapeHTML(post.text)}</p>
           </div>
-          <button class="btn quiet" data-remove-post="${index}">REMOVE</button>
+          ${isCrissssAdmin ? `<button class="btn quiet" data-remove-post="${index}">REMOVE</button>` : ""}
         </article>
       `).join("") : '<p class="muted">No announcements yet.</p>';
       localStorage.setItem(key, JSON.stringify(posts));
     }
 
-    $("announcementForm").addEventListener("submit", event => {
+    if (isCrissssAdmin) $("announcementForm").addEventListener("submit", event => {
       event.preventDefault();
       const text = $("announcementText").value.trim();
       if (!text) return;
@@ -504,7 +551,7 @@ function setupPage(page) {
       paint();
     });
 
-    list.addEventListener("click", event => {
+    if (isCrissssAdmin) list.addEventListener("click", event => {
       const button = event.target.closest("[data-remove-post]");
       if (!button) return;
       posts.splice(Number(button.dataset.removePost),1);

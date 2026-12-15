@@ -84,6 +84,7 @@
 <h2>MEMBER <span>ACCESS</span></h2>
 <p class="muted">Enter your registered squad name.</p>
 <input id="memberName" placeholder="Enter member name" autocomplete="off">
+<div id="adminPasswordWrap" class="hidden"><input id="adminPassword" type="password" placeholder="Crissss admin password" autocomplete="current-password"></div>
 <p id="loginError" class="error"></p>
 <button id="loginBtn" class="btn goldbtn wide">AUTHORIZE ACCESS →</button>
 <button id="backBtn" class="btn quiet wide">← BACK TO HOME</button>
@@ -94,6 +95,7 @@
 <div><p class="eyebrow">ACE COMMAND CENTER</p><h2>WELCOME, <span id="welcomeName">MEMBER</span></h2><p id="welcomeRole" class="muted"></p></div>
 <span class="online">● VERIFIED SESSION</span>
 </div>
+<div id="announcementBanner" class="ace-announcement-banner hidden" aria-live="polite"></div>
 <nav class="glass tabs">
 <button class="tab active" data-page="dashboard">OVERVIEW</button>
 <button class="tab" data-page="shotcalls">SHOTCALLS</button>
