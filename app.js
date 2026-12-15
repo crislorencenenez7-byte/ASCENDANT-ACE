@@ -216,6 +216,19 @@ function renderPage(page) {
         <article class="glass achievement-card">
           <div class="achievement-emblem">★</div>
           <p class="achievement-label">ACADEMIC RECOGNITION</p>
+          <h2>WITH <span>HIGH HONORS</span></h2>
+          <div class="achievement-divider"></div>
+          <p class="achievement-player">ZxRuthless</p>
+          <h3>Joseph P. Solo Jr.</h3>
+          <span class="achievement-badge">WITH HIGH HONORS</span>
+          <p class="achievement-description">
+            Recognized for academic excellence and dedication.
+          </p>
+        </article>
+
+        <article class="glass achievement-card">
+          <div class="achievement-emblem">★</div>
+          <p class="achievement-label">ACADEMIC RECOGNITION</p>
           <h2>SCIENCE <span>91</span></h2>
           <div class="achievement-divider"></div>
           <p class="achievement-player">Crissss</p>
