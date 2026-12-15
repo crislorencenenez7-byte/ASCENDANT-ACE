@@ -106,3 +106,15 @@ footer{padding:24px 12px;text-align:center;color:#898276;border-top:1px solid va
 .ace-season-ended{grid-column:1/-1;color:var(--bright);font:900 clamp(22px,5vw,42px) Orbitron,sans-serif;letter-spacing:2px;padding:28px 10px;animation:aceSeasonReveal 1s ease both;text-shadow:0 0 22px #e8bd6288}
 @keyframes aceSeasonReveal{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 @media(max-width:560px){.ace-countdown{gap:6px}.ace-count-unit{padding:15px 3px}.ace-count-unit small{font-size:7px;letter-spacing:0}}
+
+
+/* ACE SEASON COUNTDOWN */
+.ace-season-card{text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#d6a74322,transparent 70%),#ffffff06}
+.ace-countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:650px;margin:28px auto 18px}
+.ace-count-unit{padding:20px 8px;border:1px solid #e8bd6277;border-radius:10px;background:#08090dcc;box-shadow:0 5px 20px #0005}
+.ace-count-unit strong{display:block;color:var(--bright);font:900 clamp(25px,5vw,43px) Orbitron,sans-serif;font-variant-numeric:tabular-nums}
+.ace-count-unit small{display:block;color:var(--gold);font:700 9px Orbitron,sans-serif;letter-spacing:1px;margin-top:9px}
+.ace-season-target{color:var(--gold);font:700 10px Orbitron,sans-serif;letter-spacing:1px;margin-top:20px}
+.ace-season-ended{grid-column:1/-1;color:var(--bright);font:900 clamp(22px,5vw,42px) Orbitron,sans-serif;letter-spacing:2px;padding:28px 10px;animation:aceSeasonReveal 1s ease both;text-shadow:0 0 22px #e8bd6288}
+@keyframes aceSeasonReveal{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@media(max-width:560px){.ace-countdown{gap:6px}.ace-count-unit{padding:15px 3px}.ace-count-unit small{font-size:7px;letter-spacing:0}}
